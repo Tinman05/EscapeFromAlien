@@ -1,0 +1,18 @@
+SOUNDS IN THIS FOLDER
+
+Kenney "Sci-Fi Sounds" (1.0) - www.kenney.nl - https://kenney.nl/assets/sci-fi-sounds
+Licence: Creative Commons Zero, CC0 - http://creativecommons.org/publicdomain/zero/1.0/
+Mixed into our own sounds (pitch and length changed):
+  gun_nail_1, gun_nail_2      impactMetal_000, impactMetal_004
+  gun_orion_1, gun_orion_2    laserSmall_001, laserSmall_002
+  gun_harrow_1, gun_harrow_2  laserRetro_002, laserRetro_004
+  gun_grinder                 explosionCrunch_000
+  gun_reload                  impactMetal_002, impactMetal_004
+  alien_bite, alien_hurt_1/2  slime_000
+  boss_beam                   laserLarge_000
+  boss_pounce                 lowFrequency_explosion_000
+  boss_death                  explosionCrunch_004
+
+Made for this game (synthesised, nothing from others):
+  gun_empty, gun_refilled, alien_growl_1/2/3, alien_notice_1/2/3, alien_death_1/2,
+  boss_roar_1/2, boss_hurt, boss_charge, and the rest of every mix above
