@@ -40,7 +40,7 @@ public class LabAliens : MonoBehaviour
     [Tooltip("ออกเมื่อผู้เล่นห่างจากประตูห้องไม่เกินกี่เมตร")]
     public float roomDistance = 16f;
 
-    [Tooltip("ห้องที่เดินผ่านโดยไม่เข้า: รอกี่วินาทีจึงออกตาม และเว้นห่างกันอย่างน้อยเท่านี้")]
+    [Tooltip("ห้องที่เดินผ่านโดยไม่เข้า: เห็นผู้เล่นแล้วรอกี่วินาทีจึงออกตาม")]
     [FormerlySerializedAs("behindWait")]
     public float roomWait = 12f;
 
@@ -54,7 +54,7 @@ public class LabAliens : MonoBehaviour
     public float firstArrival = 60f;
     [Tooltip("ตัวต่อไปมาห่างกันอย่างน้อยกี่วินาที")]
     public float arrivalGap = 20f;
-    [Tooltip("ตัวที่ตามมายังออกได้ถ้ามีตัวไล่อยู่น้อยกว่านี้ (ห้องและตัวเฝ้าใช้ Max Chasing ของ AlienTarget)")]
+    [Tooltip("ตัวที่ตามมายังออกได้ถ้าตัวที่ตามมายังมีชีวิตน้อยกว่านี้ (ไม่นับตัวในห้องและตัวเฝ้า)")]
     public int arrivalMaxChasing = 4;
     [Tooltip("มาจากทางแยกที่ห่างผู้เล่นไม่เกินกี่เมตร")]
     public float outerDistance = 45f;
@@ -68,7 +68,7 @@ public class LabAliens : MonoBehaviour
     readonly List<Place> roomPlaces = new List<Place>();
     readonly List<Place> outerPlaces = new List<Place>();
     readonly List<Entry> active = new List<Entry>();
-    float playTime, nextTick, nextArrival, nextFollow;
+    float playTime, nextTick, nextArrival;
     int barrierSide;
     bool running, releasing;
 
@@ -102,7 +102,7 @@ public class LabAliens : MonoBehaviour
         while (active.Count > 0) Remove(active[0]);
         foreach (var place in roomPlaces) place.left = Random.Range(perRoomMin, perRoomMax + 1);
         foreach (var place in outerPlaces) place.guardDead = false;
-        playTime = nextFollow = 0f;
+        playTime = 0f;
         nextArrival = firstArrival;
     }
 
@@ -189,7 +189,7 @@ public class LabAliens : MonoBehaviour
         return deep > -12f && (to - inwards * deep).magnitude < guardPassWidth;
     }
 
-    /// Those in a room the player walked past come after them, but with a head start and one at a time.
+    /// Those in a room the player walked past come after them, but with a short head start.
     void FollowFrom(Place place)
     {
         for (int i = 0; i < place.alive.Count; i++)
@@ -197,19 +197,18 @@ public class LabAliens : MonoBehaviour
             var entry = place.alive[i];
             if (!entry.alien.IsWaiting) continue;
             if (entry.seenAt < 0f && entry.alien.NoticesPlayer()) entry.seenAt = playTime;
-            if (entry.seenAt < 0f || playTime < entry.seenAt + roomWait || playTime < nextFollow || target.HasEnoughChasers) continue;
+            if (entry.seenAt < 0f || playTime < entry.seenAt + roomWait || target.HasEnoughChasers) continue;
             releasing = true;
             entry.alien.Patient = false;
             entry.alien.Alert();
             releasing = false;
-            nextFollow = playTime + roomWait;
         }
     }
 
     /// The stream: one more alien, over the crates at the start or out of a side passage.
     bool AddArrival()
     {
-        if (target.Chasers >= arrivalMaxChasing) return false;
+        if (Count(Kind.Stream) >= arrivalMaxChasing) return false;
         if (Count(Kind.Guard) + maxAlive <= active.Count && !MakeRoom(null)) return false;
         bool cratesFirst = Random.value < 0.5f;
         return cratesFirst ? AddOverCrates() || AddFromPassage() : AddFromPassage() || AddOverCrates();
@@ -223,7 +222,6 @@ public class LabAliens : MonoBehaviour
             var place = outerPlaces[(first + i) % outerPlaces.Count];
             if (target.Distance(place.area.entrance.position) > outerDistance || !FindPoint(place, out Vector3 point)) continue;
             Add(Kind.Stream, null, point).Alert();
-            nextFollow = playTime + roomWait;
             return true;
         }
         return false;
@@ -238,7 +236,6 @@ public class LabAliens : MonoBehaviour
             Vector3 landing = side.GetChild(1).position;
             if (target.Distance(landing) < barrierClearance || !IsFree(landing, 2f)) continue;
             Add(Kind.Stream, null, side.GetChild(0).position).JumpTo(landing, jumpHeight, jumpTime);
-            nextFollow = playTime + roomWait;
             barrierSide = (barrierSide + i + 1) % barriers.childCount;
             return true;
         }

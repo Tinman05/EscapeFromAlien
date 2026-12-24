@@ -53535,7 +53535,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AlienTarget
   timeBetweenBites: 1.8
-  maxChasing: 3
+  maxChasing: 99
   darkHides: 1
   nearDistance: 3
   gunshotDistance: 12
@@ -64776,7 +64776,7 @@ MonoBehaviour:
   perRoomMin: 3
   perRoomMax: 3
   roomDistance: 16
-  roomWait: 12
+  roomWait: 1
   outerAreas: {fileID: 889765162}
   guardPassWidth: 5
   firstArrival: 60
