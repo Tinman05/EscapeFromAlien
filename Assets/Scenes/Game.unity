@@ -13001,6 +13001,7 @@ GameObject:
   - component: {fileID: 263059269}
   - component: {fileID: 263059272}
   - component: {fileID: 263059273}
+  - component: {fileID: 263059274}
   m_Layer: 0
   m_Name: BossFight
   m_TagString: Untagged
@@ -13029,7 +13030,7 @@ MonoBehaviour:
   arenaRadius: 36
   arenaHeight: 13
   fadeOutTime: 0.5
-  blackTime: 0.5
+  blackTime: 2
   fadeInTime: 0.6
 --- !u!114 &263059270
 MonoBehaviour:
@@ -13126,6 +13127,24 @@ MonoBehaviour:
   onPicture: {fileID: 2800000, guid: 5251679faca26a54a8a28124c188a503, type: 3}
   offPicture: {fileID: 2800000, guid: f3257acb37625244e98ba2e7326cf02f, type: 3}
   messageMaterial: {fileID: 2100000, guid: d81d105ebb8abae4aa44917a6f7c9d6a, type: 2}
+--- !u!114 &263059274
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 263059268}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d0e73d4e70af744faff0f2a476fb29c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeathMessage
+  picture: {fileID: 2800000, guid: 5687f0c1d967e6c4d8be7a79acbb4314, type: 3}
+  width: 1.1
+  distance: 2
+  messageMaterial: {fileID: 2100000, guid: d81d105ebb8abae4aa44917a6f7c9d6a, type: 2}
+  restart: {fileID: 263059269}
+  ending: {fileID: 22494091}
 --- !u!1 &267815988
 GameObject:
   m_ObjectHideFlags: 0
