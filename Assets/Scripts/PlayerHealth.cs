@@ -11,6 +11,8 @@ public class PlayerHealth : MonoBehaviour
     public float overhealCap = 300f;
     [Tooltip("ลำแสงบอสโดนหนึ่งครั้งเสียเลือดเท่าไร (โดนซ้ำตาม Hit Interval ของบอส)")]
     public float beamDamage = 20f;
+    [Tooltip("โหมดอมตะสำหรับถ่ายวิดีโอ: ยังโดนดาเมจ แต่เลือดไม่ต่ำกว่า 1 (ติ๊กก่อนกด Play)")]
+    public bool godMode;
     [Tooltip("เรียกทุกครั้งที่ผู้เล่นโดนดาเมจ")]
     public UnityEvent OnDamaged = new UnityEvent();
     [Tooltip("เรียกทุกครั้งที่ฮีลได้")]
@@ -30,7 +32,7 @@ public class PlayerHealth : MonoBehaviour
     public void TakeDamage(float amount)
     {
         if (IsDead || amount <= 0f) return;
-        CurrentHealth = Mathf.Max(0f, CurrentHealth - amount);
+        CurrentHealth = Mathf.Max(godMode ? 1f : 0f, CurrentHealth - amount);
         IsDead = CurrentHealth <= 0f;
         OnDamaged.Invoke();
         if (IsDead) OnDied.Invoke();

@@ -8,7 +8,7 @@ using MetaCharacter = Oculus.Interaction.Locomotion.CharacterController;
 [RequireComponent(typeof(BossBeamAttack), typeof(BossHealth))]
 public class BossPounce : MonoBehaviour
 {
-    public enum State { Waiting, Turning, Leaping, Landed }
+    public enum State { Waiting, Turning, Leaping, Landed, Returning }
 
     [Header("ผู้เล่น")]
     [Tooltip("ตัวละครของ Meta (Locomotor/PlayerController)")]
@@ -50,6 +50,9 @@ public class BossPounce : MonoBehaviour
     Vector3 home, leapDirection;
     Quaternion homeRotation;
     float stateTime, travel;
+    bool hit;
+    Vector3 landedAt;
+    Quaternion landedRotation;
     PlayableGraph graph;
     AnimationClipPlayable clip;
 
@@ -82,6 +85,13 @@ public class BossPounce : MonoBehaviour
                 break;
             case State.Leaping:
                 Leap(Mathf.Clamp01(stateTime / Mathf.Max(0.01f, leapTime)));
+                break;
+            case State.Landed:
+                // The player lives on (god mode), so nobody else puts the boss back.
+                if (playerHealth.godMode && !playerHealth.IsDead && stateTime >= 1f) BeginReturn();
+                break;
+            case State.Returning:
+                Return(Mathf.Clamp01(stateTime / 1.5f));
                 break;
         }
     }
@@ -137,6 +147,7 @@ public class BossPounce : MonoBehaviour
         clip = AnimationClipPlayable.Create(graph, beam.attackClip);
         clip.SetSpeed(0f);
         AnimationPlayableOutput.Create(graph, "Pounce", GetComponent<Animator>()).SetSourcePlayable(clip);
+        hit = false;
         SetState(State.Leaping);
         Leap(0f);
     }
@@ -152,8 +163,29 @@ public class BossPounce : MonoBehaviour
         transform.position = home + leapDirection * forward + Vector3.up * clipLift.Evaluate(t);
 
         bool landed = t >= 1f;
-        if (landed || TouchesPlayer()) playerHealth.Kill();
+        if (!hit && (landed || TouchesPlayer()))
+        {
+            hit = true;
+            playerHealth.Kill();
+        }
         if (landed) SetState(State.Landed);
+    }
+
+    void BeginReturn()
+    {
+        landedAt = transform.position;
+        landedRotation = transform.rotation;
+        ReleasePose();
+        SetState(State.Returning);
+    }
+
+    void Return(float t)
+    {
+        float eased = Mathf.SmoothStep(0f, 1f, t);
+        transform.SetPositionAndRotation(Vector3.Lerp(landedAt, home, eased), Quaternion.Slerp(landedRotation, homeRotation, eased));
+        if (t < 1f) return;
+        SetState(State.Waiting);
+        beam.ResetAttack();
     }
 
     bool TouchesPlayer()
